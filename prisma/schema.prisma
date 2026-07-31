@@ -1,0 +1,125 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  CUSTOMER
+  OPERATOR
+  ADMIN
+}
+
+enum ConcertStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum BookingStatus {
+  PENDING
+  PAID
+  CANCELLED
+  EXPIRED
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  fullName  String    @map("full_name")
+  role      Role      @default(CUSTOMER)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  bookings  Booking[]
+
+  @@map("users")
+}
+
+model Concert {
+  id               Int              @id @default(autoincrement())
+  title            String
+  description      String?          @db.Text
+  location         String
+  eventDate        DateTime         @map("event_date")
+  status           ConcertStatus    @default(DRAFT)
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  ticketCategories TicketCategory[]
+
+  @@map("concerts")
+}
+
+model TicketCategory {
+  id                Int           @id @default(autoincrement())
+  concertId         Int           @map("concert_id")
+  name              String        
+  price             Decimal       @db.Decimal(10, 2)
+  totalQuantity     Int           @map("total_quantity")
+  availableQuantity Int           @map("available_quantity") // Cốt lõi chống Overselling
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+  concert           Concert       @relation(fields: [concertId], references: [id], onDelete: Cascade)
+  bookingItems      BookingItem[]
+
+  @@map("ticket_categories")
+}
+
+model Voucher {
+  id            Int          @id @default(autoincrement())
+  code          String       @unique
+  discountType  DiscountType @map("discount_type")
+  discountValue Decimal      @map("discount_value") @db.Decimal(10, 2)
+  minOrderValue Decimal      @default(0) @map("min_order_value") @db.Decimal(10, 2)
+  usageLimit    Int          @map("usage_limit")
+  usedCount     Int          @default(0) @map("used_count")
+  expiresAt     DateTime     @map("expires_at")
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  bookings      Booking[]
+
+  @@map("vouchers")
+}
+
+model Booking {
+  id             Int           @id @default(autoincrement())
+  bookingCode    String        @unique @map("booking_code")
+  userId         Int           @map("user_id")
+  voucherId      Int?          @map("voucher_id")
+  totalAmount    Decimal       @map("total_amount") @db.Decimal(10, 2)
+  discountAmount Decimal       @default(0) @map("discount_amount") @db.Decimal(10, 2)
+  finalAmount    Decimal       @map("final_amount") @db.Decimal(10, 2)
+  status         BookingStatus @default(PENDING)
+  idempotencyKey String?       @unique @map("idempotency_key")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  user           User          @relation(fields: [userId], references: [id])
+  voucher        Voucher?      @relation(fields: [voucherId], references: [id])
+  items          BookingItem[]
+
+  @@map("bookings")
+}
+
+model BookingItem {
+  id               Int            @id @default(autoincrement())
+  bookingId        Int            @map("booking_id")
+  ticketCategoryId Int            @map("ticket_category_id")
+  quantity         Int
+  unitPrice        Decimal        @map("unit_price") @db.Decimal(10, 2)
+  totalPrice       Decimal        @map("total_price") @db.Decimal(10, 2)
+  createdAt        DateTime       @default(now()) @map("created_at")
+  booking          Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  ticketCategory   TicketCategory @relation(fields: [ticketCategoryId], references: [id])
+
+  @@map("booking_items")
+}

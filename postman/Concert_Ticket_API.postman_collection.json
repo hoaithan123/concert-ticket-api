@@ -1,0 +1,226 @@
+{
+	"info": {
+		"_postman_id": "c7a88b12-9900-4f2a-88bc-123456789abc",
+		"name": "Concert Ticket Booking API (GEEK Up Assignment)",
+		"description": "Collection test đầy đủ cho Customer, Operator Dashboard & các Negative Error Test Cases",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Register Customer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"newcustomer@example.com\",\n    \"password\": \"123456\",\n    \"fullName\": \"Nguyen Van A\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Login Customer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"customer@example.com\",\n    \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Login Operator (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"operator@geekup.vn\",\n    \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "login"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Customer APIs (Success Paths)",
+			"item": [
+				{
+					"name": "Get All Concerts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/concerts",
+							"host": ["{{base_url}}"],
+							"path": ["api", "concerts"]
+						}
+					}
+				},
+				{
+					"name": "Create Booking (Reserve Ticket)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ticketCategoryId\": 1,\n    \"quantity\": 2,\n    \"voucherCode\": \"FLASH20\",\n    \"idempotencyKey\": \"PM-REQ-998811\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/bookings",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings"]
+						}
+					}
+				},
+				{
+					"name": "Get My Bookings",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/bookings/my-bookings",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings", "my-bookings"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Operator Dashboard APIs",
+			"item": [
+				{
+					"name": "Get All System Bookings (Operator)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{operator_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/bookings/operator/all",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings", "operator", "all"]
+						}
+					}
+				},
+				{
+					"name": "Update Booking Status (Operator)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{operator_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"PAID\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/bookings/operator/1/status",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings", "operator", "1", "status"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Negative Error Test Cases (Validation & Edge Cases)",
+			"item": [
+				{
+					"name": "ERR 1. Create Booking - Missing Ticket ID (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"quantity\": 2\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/bookings",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings"]
+						}
+					}
+				},
+				{
+					"name": "ERR 2. Create Booking - Quantity Exceeds Max 10 (400)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ticketCategoryId\": 1,\n    \"quantity\": 99\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/bookings",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings"]
+						}
+					}
+				},
+				{
+					"name": "ERR 3. Access Protected Route Without Token (401)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/bookings/my-bookings",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings", "my-bookings"]
+						}
+					}
+				},
+				{
+					"name": "ERR 4. Customer Access Operator Route Forbidden (403)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/bookings/operator/all",
+							"host": ["{{base_url}}"],
+							"path": ["api", "bookings", "operator", "all"]
+						}
+					}
+				}
+			]
+		}
+	]
+}
